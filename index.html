@@ -91,6 +91,7 @@ a.link{text-decoration:none;font-size:13px}
 .tx-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx-amt{font-weight:800;font-size:14.5px;white-space:nowrap}
 .tx-amt.inc{color:var(--ok)}
+.tx-amt.tr{color:var(--muted);font-weight:700}
 .tx-del{border:0;background:none;color:#b9c6c2;font-size:19px;line-height:1;padding:2px 4px;cursor:pointer}
 .empty{color:var(--muted);font-size:13.5px;text-align:center;padding:14px 0}
 .ic{width:20px;height:20px;display:inline-block;vertical-align:-4px;flex:0 0 auto}
@@ -293,7 +294,7 @@ ar:{
  all:'الكل',spentOn:'صرفت {0}',totalBal:'إجمالي أرصدة الحسابات: {0}',nUnpaid:'{0} أقساط لسه ما اتدفعتش',dueThisMonth:'{0} مستحقة الشهر ده',
  setAmountsHint:'افتح الشاشة وظبط مبالغها',lastTx:'آخر الحركات',addTx:'+ سجّل حركة',noTxMonth:'مفيش حركات في {0}',
  storageT:'المتصفح مش بيحفظ البيانات',storageB:'افتح الملف من Chrome، واعمل نسخة احتياطية من الإعدادات كل فترة.',
- expense:'مصروف',income:'دخل',amount:'المبلغ',category:'التصنيف',dateF:'التاريخ',yearF:'السنة',fromAcc:'بيتصرف من أنهي حساب',toAcc:'يتحط في أنهي حساب',
+ expense:'مصروف',income:'دخل',transfer:'تحويل',transferFrom:'من حساب',transferTo:'إلى حساب',errSameAcc:'اختار حسابين مختلفين',savedTransfer:'اتسجل التحويل',rename:'تغيير الاسم',renameNote:'الاسم اللي تكتبه بيفضل زي ما هو، حتى بعد التحديثات.',amount:'المبلغ',category:'التصنيف',dateF:'التاريخ',yearF:'السنة',fromAcc:'بيتصرف من أنهي حساب',toAcc:'يتحط في أنهي حساب',
  monthF:'الشهر',dayF:'اليوم',noteF:'ملاحظة (اختياري)',notePh:'مثال: فاتورة كهربا',saveBtn:'تسجيل',lastIn:'آخر حركات {0}',nothingYet:'لسه مفيش حركات الشهر ده',
  errAmount:'اكتب مبلغ أكبر من صفر',errAcc:'اختار الحساب',savedExp:'اتسجل المصروف',savedInc:'اتسجل الدخل',
  totalWithYou:'إجمالي اللي معاك',sumAll:'مجموع أرصدة كل الحسابات',opening:'رصيد البداية',spentThisMonth:'صرفت الشهر ده: {0}',
@@ -331,7 +332,7 @@ en:{
  all:'All',spentOn:'Spent {0}',totalBal:'Total across accounts: {0}',nUnpaid:'{0} commitments unpaid',dueThisMonth:'{0} due this month',
  setAmountsHint:'Open the screen and set the amounts',lastTx:'Recent',addTx:'+ Add entry',noTxMonth:'Nothing in {0}',
  storageT:'This browser will not save data',storageB:'Open the file in Chrome, and download a backup from Settings now and then.',
- expense:'Expense',income:'Income',amount:'Amount',category:'Category',dateF:'Date',yearF:'Year',fromAcc:'Paid from',toAcc:'Goes into',
+ expense:'Expense',income:'Income',transfer:'Transfer',transferFrom:'From account',transferTo:'To account',errSameAcc:'Pick two different accounts',savedTransfer:'Transfer saved',rename:'Rename',renameNote:'Your own name stays exactly as you type it, including after updates.',amount:'Amount',category:'Category',dateF:'Date',yearF:'Year',fromAcc:'Paid from',toAcc:'Goes into',
  monthF:'Month',dayF:'Day',noteF:'Note (optional)',notePh:'e.g. electricity bill',saveBtn:'Save',lastIn:'Latest in {0}',nothingYet:'Nothing logged this month yet',
  errAmount:'Enter an amount above zero',errAcc:'Pick an account',savedExp:'Expense saved',savedInc:'Income saved',
  totalWithYou:'Everything you have',sumAll:'Sum of all account balances',opening:'Opening balance',spentThisMonth:'Spent this month: {0}',
@@ -374,6 +375,7 @@ function categoryById(id){
 }
 function catName(id){return t('cat.'+(categoryById(id).id));}
 var ICONS={
+  transfer:'<path d="M4 8h13"/><path d="M14 5l3 3-3 3"/><path d="M20 16H7"/><path d="M10 13l-3 3 3 3"/>',
   home:'<path d="M3.5 10.7 12 3.6l8.5 7.1V20a1.2 1.2 0 0 1-1.2 1.2h-4.6v-6.1H9.3v6.1H4.7A1.2 1.2 0 0 1 3.5 20z"/>',
   food:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.6"/>',
   transport:'<path d="M3.4 16.6v-4.2l1.9-4a2 2 0 0 1 1.8-1.2h9.8a2 2 0 0 1 1.8 1.2l1.9 4v4.2"/><path d="M3.4 12.4h17.2"/><circle cx="7.4" cy="17.8" r="1.8"/><circle cx="16.6" cy="17.8" r="1.8"/>',
@@ -496,7 +498,7 @@ lang=state.lang;
 var ui={
   tab:'home',
   month:thisMonth(),
-  form:{type:'expense',categoryId:'food',accountId:(state.accounts[3]||state.accounts[0]).id,year:Number(todayISO().slice(0,4)),month:Number(todayISO().slice(5,7)),day:Number(todayISO().slice(8,10))}
+  form:{type:'expense',categoryId:'food',accountId:(state.accounts[3]||state.accounts[0]).id,toAccountId:(state.accounts[0]||{}).id,year:Number(todayISO().slice(0,4)),month:Number(todayISO().slice(5,7)),day:Number(todayISO().slice(8,10))}
 };
 
 /* ---------- computations ---------- */
@@ -509,6 +511,7 @@ function monthTotals(mk){
   var expense=0,income=0;
   state.transactions.forEach(function(x){
     if(monthOf(x.date)!==mk) return;
+    if(x.type==='transfer') return; /* moves money between his own accounts: not spending, not income */
     if(x.type==='income') income+=x.amount; else expense+=x.amount;
   });
   return {expense:round2(expense),income:round2(income)};
@@ -535,6 +538,11 @@ function accountBalance(id){
   var a=accountById(id);
   var b=a?a.opening:0;
   state.transactions.forEach(function(x){
+    if(x.type==='transfer'){
+      if(x.accountId===id) b-=x.amount;
+      else if(x.toAccountId===id) b+=x.amount;
+      return;
+    }
     if(x.accountId!==id) return;
     b+=(x.type==='income')?x.amount:-x.amount;
   });
@@ -591,6 +599,19 @@ function monthBar(mk){
   '</div>';
 }
 function txRow(x){
+  if(x.type==='transfer'){
+    var fA=accountById(x.accountId), tA=accountById(x.toAccountId);
+    var arrow=lang==='ar'?'\u2190':'\u2192';
+    return '<div class="tx">'+
+      '<div class="tx-ic">'+svgIcon('transfer')+'</div>'+
+      '<div class="tx-main">'+
+        '<div class="tx-name">'+esc(x.note||t('transfer'))+'</div>'+
+        '<div class="tx-sub">'+esc((fA?accLabel(fA):'\u2014')+' '+arrow+' '+(tA?accLabel(tA):'\u2014'))+' \u00B7 '+esc(dayLabel(x.date))+'</div>'+
+      '</div>'+
+      '<div class="tx-amt tr"><span dir="ltr">'+num(x.amount)+'</span></div>'+
+      '<button class="tx-del" data-action="del-tx" data-id="'+x.id+'" aria-label="x">\u00D7</button>'+
+    '</div>';
+  }
   var isInc=x.type==='income';
   var acc=accountById(x.accountId);
   var title=x.note||(isInc?t('income'):catName(x.categoryId));
@@ -689,22 +710,30 @@ function viewLog(){
   h+='<div class="seg">'+
       '<button data-type="expense" class="'+(type==='expense'?'on':'')+'">'+t('expense')+'</button>'+
       '<button data-type="income" class="'+(type==='income'?'on':'')+'">'+t('income')+'</button>'+
+      '<button data-type="transfer" class="'+(type==='transfer'?'on':'')+'">'+t('transfer')+'</button>'+
     '</div>';
   h+='<div class="card">';
   h+='<label class="fl">'+t('amount')+'</label>'+
      '<div class="amount-wrap"><input id="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="'+esc(ui.form.amount||'')+'"><span class="cur">'+(lang==='ar'?'ج.م':'EGP')+'</span></div>';
-  h+='<div id="cat-block" class="'+(type==='income'?'hide':'')+'">'+
+  h+='<div id="cat-block" class="'+((type==='income'||type==='transfer')?'hide':'')+'">'+
      '<label class="fl">'+t('category')+'</label><div class="chips">';
   CATEGORIES.forEach(function(c){
     if(c.id==='income') return;
     h+='<button class="chip '+(ui.form.categoryId===c.id?'selected':'')+'" data-cat="'+c.id+'">'+svgIcon(c.icon)+esc(catName(c.id))+'</button>';
   });
   h+='</div></div>';
-  h+='<label class="fl">'+(type==='income'?t('toAcc'):t('fromAcc'))+'</label><div class="chips">';
+  h+='<label class="fl">'+(type==='transfer'?t('transferFrom'):(type==='income'?t('toAcc'):t('fromAcc')))+'</label><div class="chips">';
   state.accounts.forEach(function(a){
     h+='<button class="chip '+(ui.form.accountId===a.id?'selected':'')+'" data-acc="'+a.id+'">'+esc(accLabel(a))+'</button>';
   });
   h+='</div>';
+  if(type==='transfer'){
+    h+='<label class="fl">'+t('transferTo')+'</label><div class="chips">';
+    state.accounts.forEach(function(a){
+      h+='<button class="chip '+(ui.form.toAccountId===a.id?'selected':'')+'" data-acc2="'+a.id+'">'+esc(accLabel(a))+'</button>';
+    });
+    h+='</div>';
+  }
   h+='<label class="fl">'+t('dateF')+'</label>'+dateSelects(ui.form.year,ui.form.month,ui.form.day);
   h+='<label class="fl">'+t('noteF')+'</label><input id="tx-note" type="text" maxlength="80" placeholder="'+esc(t('notePh'))+'" value="'+esc(ui.form.note||'')+'">';
   h+='<button class="btn primary wide" data-action="save-tx">'+t('saveBtn')+'</button>';
@@ -730,7 +759,7 @@ function viewAccounts(){
         '<div class="hint">'+esc(accTypeLabel(a))+(a.opening?(' \u00B7 '+t('opening')+' '+money(a.opening)):'')+'</div></div>'+
         '<div class="acc-bal '+(bal<0?'neg':'')+'">'+money(bal)+'</div></div>'+
       '<div class="acc-foot"><span>'+t('spentThisMonth',[money(spent[a.id]||0)])+'</span>'+
-        '<button class="link" data-action="edit-acc" data-id="'+a.id+'">'+t('edit')+'</button></div>'+
+        '<button class="link" data-action="edit-acc" data-id="'+a.id+'">'+t('rename')+'</button></div>'+
     '</div>';
   });
   h+='<button class="btn ghost wide" data-action="add-acc">'+t('newAcc')+'</button>';
@@ -890,6 +919,7 @@ function openAccountSheet(id){
     '<label class="fl">'+t('accName')+'</label><input id="ac-name" type="text" maxlength="30" value="'+esc(accLabel(acc))+'">'+
     '<label class="fl">'+t('accType')+'</label><input id="ac-type" type="text" maxlength="20" value="'+esc(accTypeLabel(acc))+'" placeholder="'+esc(t('accTypePh'))+'">'+
     '<label class="fl">'+t('openingL')+'</label><input id="ac-opening" type="number" inputmode="decimal" step="0.01" value="'+(acc.opening||0)+'">'+
+    '<div class="sheet-note">'+t('renameNote')+'</div>'+
     '<div class="sheet-note">'+t('openingNote')+'</div>'+
     '<button class="btn primary wide" data-action="save-acc" data-id="'+esc(acc.id||'')+'">'+t('save')+'</button>';
   if(!isNew) body+='<button class="btn danger wide" data-action="del-acc" data-id="'+esc(acc.id)+'">'+t('delAcc')+'</button>';
@@ -965,6 +995,16 @@ function saveTx(){
   var type=ui.form.type;
   var accId=ui.form.accountId;
   if(!accountById(accId)){toast(t('errAcc'));return;}
+  if(type==='transfer'){
+    var toId=ui.form.toAccountId;
+    if(!accountById(toId)){toast(t('errAcc'));return;}
+    if(toId===accId){toast(t('errSameAcc'));return;}
+    state.transactions.push({id:uid(),type:'transfer',amount:round2(amount),accountId:accId,toAccountId:toId,date:date,note:note,at:Date.now()});
+    save();
+    ui.month=monthOf(date);
+    ui.form.amount='';ui.form.note='';ui.form.year=y;ui.form.month=m;ui.form.day=d;
+    render();toast(t('savedTransfer'));return;
+  }
   state.transactions.push({
     id:uid(),type:type,amount:round2(amount),
     categoryId:(type==='income'?'income':ui.form.categoryId||'other'),
@@ -1073,7 +1113,7 @@ document.addEventListener('change',function(ev){
 });
 
 document.addEventListener('click',function(ev){
-  var el=ev.target.closest?ev.target.closest('[data-action],[data-type],[data-cat],[data-acc],[data-cm-month],[data-cm-all]'):null;
+  var el=ev.target.closest?ev.target.closest('[data-action],[data-type],[data-cat],[data-acc],[data-acc2],[data-cm-month],[data-cm-all]'):null;
   if(!el) return;
 
   if(el.hasAttribute('data-cm-month')){
@@ -1094,6 +1134,11 @@ document.addEventListener('click',function(ev){
   if(el.hasAttribute('data-cat')){
     ui.form.categoryId=el.getAttribute('data-cat');
     $$('[data-cat]').forEach(function(b){b.classList.toggle('selected',b===el);});
+    return;
+  }
+  if(el.hasAttribute('data-acc2')){
+    ui.form.toAccountId=el.getAttribute('data-acc2');
+    $$('[data-acc2]').forEach(function(b){b.classList.toggle('selected',b===el);});
     return;
   }
   if(el.hasAttribute('data-acc')){
