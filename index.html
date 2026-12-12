@@ -1126,9 +1126,7 @@ document.addEventListener('click',function(ev){
   }
   if(el.hasAttribute('data-type')){
     ui.form.type=el.getAttribute('data-type');
-    $$('[data-type]').forEach(function(b){b.classList.toggle('on',b===el);});
-    var block=$('#cat-block');
-    if(block) block.classList.toggle('hide',ui.form.type==='income');
+    render(); /* rebuild the form: labels, account rows and the category block depend on the type */
     return;
   }
   if(el.hasAttribute('data-cat')){
