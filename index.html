@@ -319,7 +319,8 @@ ar:{
  installBanner:'تقدر تثبّت التطبيق على شاشة الموبايل',installBtn:'ثبّت',installHint:'من قايمة المتصفح: «إضافة إلى الشاشة الرئيسية»',
  'cat.food':'أكل وشرب','cat.transport':'مواصلات','cat.bills':'فواتير ونت','cat.home':'البيت','cat.school':'مدارس','cat.installments':'أقساط',
  'cat.health':'صحة','cat.shopping':'تسوق','cat.fun':'ترفيه','cat.other':'أخرى','cat.income':'دخل','acc.cash':'كاش','type.bank':'بنك','type.cash':'كاش',
- 'cm.car':'قسط العربية','cm.apartment':'شقة نور','cm.adam':'مدرسة آدم','cm.tara':'مدرسة تارة'
+ 'acc.bank1':'بنك 1','acc.bank2':'بنك 2','acc.bank3':'بنك 3','acc.bank4':'بنك 4',
+ 'cm.c1':'التزام 1','cm.c2':'التزام 2','cm.school1':'مصاريف مدرسة 1','cm.school2':'مصاريف مدرسة 2'
 },
 en:{
  app:'Masareef',home:'Home',log:'Expense',accounts:'Accounts',commitments:'Commitments',report:'Report',
@@ -356,7 +357,8 @@ en:{
  installBanner:'You can install this app on your phone',installBtn:'Install',installHint:'From the browser menu: "Add to Home screen"',
  'cat.food':'Food & drink','cat.transport':'Transport','cat.bills':'Bills & internet','cat.home':'Home','cat.school':'School','cat.installments':'Commitments',
  'cat.health':'Health','cat.shopping':'Shopping','cat.fun':'Fun','cat.other':'Other','cat.income':'Income','acc.cash':'Cash','type.bank':'Bank','type.cash':'Cash',
- 'cm.car':'Car installment','cm.apartment':'Nour apartment','cm.adam':'Adam school','cm.tara':'Tara school'
+ 'acc.bank1':'Bank 1','acc.bank2':'Bank 2','acc.bank3':'Bank 3','acc.bank4':'Bank 4',
+ 'cm.c1':'Commitment 1','cm.c2':'Commitment 2','cm.school1':'School fees 1','cm.school2':'School fees 2'
 }
 };
 var lang='ar';
@@ -396,24 +398,32 @@ try{localStorage.setItem('__probe__','1');localStorage.removeItem('__probe__');}
 function allMonths(){return [1,2,3,4,5,6,7,8,9,10,11,12];}
 function defaultState(){
   return {
-    version:3,lang:'ar',
+    version:4,lang:'ar',
     accounts:[
-      {id:'hsbc',name:'HSBC',type:'بنك',typeKey:'type.bank',opening:0},
-      {id:'cib',name:'CIB',type:'بنك',typeKey:'type.bank',opening:0},
-      {id:'nbe',name:'NBE',type:'بنك',typeKey:'type.bank',opening:0},
-      {id:'adib',name:'ADIB',type:'بنك',typeKey:'type.bank',opening:0},
+      {id:'bank1',name:'بنك 1',nameKey:'acc.bank1',type:'بنك',typeKey:'type.bank',opening:0},
+      {id:'bank2',name:'بنك 2',nameKey:'acc.bank2',type:'بنك',typeKey:'type.bank',opening:0},
+      {id:'bank3',name:'بنك 3',nameKey:'acc.bank3',type:'بنك',typeKey:'type.bank',opening:0},
+      {id:'bank4',name:'بنك 4',nameKey:'acc.bank4',type:'بنك',typeKey:'type.bank',opening:0},
       {id:'cash',name:'كاش',nameKey:'acc.cash',type:'كاش',typeKey:'type.cash',opening:0}
     ],
     commitments:[
-      {id:uid(),nameKey:'cm.car',name:'قسط العربية',amount:0,dueDay:5,accountId:'cib',months:allMonths(),years:[]},
-      {id:uid(),nameKey:'cm.apartment',name:'شقة نور',amount:0,dueDay:1,accountId:'cib',months:allMonths(),years:[]},
-      {id:uid(),nameKey:'cm.adam',name:'مدرسة آدم',amount:0,dueDay:10,accountId:'hsbc',months:allMonths(),years:[]},
-      {id:uid(),nameKey:'cm.tara',name:'مدرسة تارة',amount:0,dueDay:10,accountId:'hsbc',months:allMonths(),years:[]}
+      {id:uid(),nameKey:'cm.c1',name:'التزام 1',amount:0,dueDay:5,accountId:'bank2',months:allMonths(),years:[]},
+      {id:uid(),nameKey:'cm.c2',name:'التزام 2',amount:0,dueDay:1,accountId:'bank2',months:allMonths(),years:[]},
+      {id:uid(),nameKey:'cm.school1',name:'مصاريف مدرسة 1',amount:0,dueDay:10,accountId:'bank1',months:allMonths(),years:[]},
+      {id:uid(),nameKey:'cm.school2',name:'مصاريف مدرسة 2',amount:0,dueDay:10,accountId:'bank1',months:allMonths(),years:[]}
     ],
     transactions:[],budgets:{}
   };
 }
-var LEGACY_NAMES={'قسط العربية':'cm.car','شقة نور':'cm.apartment','مدرسة آدم':'cm.adam','مدرسة تارا':'cm.tara','مدرسة تارة':'cm.tara'};
+/* upgrade map: pre-generic installs seeded four bank accounts whose name was the id in
+   capitals, and commitments keyed cm.<word>. Only the two non-identifying keys are listed;
+   any other old cm.* key is remapped by order. */
+var CM_DEFAULT={'cm.c1':'التزام 1','cm.c2':'التزام 2','cm.school1':'مصاريف مدرسة 1','cm.school2':'مصاريف مدرسة 2'};
+var CM_ORDER=['cm.c1','cm.c2','cm.school1','cm.school2'];
+var LEGACY_CM_KEYS={'cm.car':'cm.c1','cm.apartment':'cm.c2'};
+var LEGACY_CM_REST=['cm.school1','cm.school2'];
+var ACC_DEFAULT={'acc.bank1':'بنك 1','acc.bank2':'بنك 2','acc.bank3':'بنك 3','acc.bank4':'بنك 4'};
+var ACC_ORDER=['acc.bank1','acc.bank2','acc.bank3','acc.bank4'];
 function normalize(s){
   if(!s||typeof s!=='object') return defaultState();
   if(!Array.isArray(s.accounts)||!s.accounts.length) s.accounts=defaultState().accounts;
@@ -421,13 +431,22 @@ function normalize(s){
   if(!Array.isArray(s.transactions)) s.transactions=[];
   if(!s.budgets||typeof s.budgets!=='object') s.budgets={};
   if(s.lang!=='en'&&s.lang!=='ar') s.lang='ar';
+  var accSlot=0;
   s.accounts.forEach(function(a){
     if(!a.id) a.id=uid();
     a.opening=round2(a.opening);
     if(!a.type) a.type='';
+    /* pre-generic installs seeded four bank accounts with a short letter id, named after the
+       id in capitals. A renamed one keeps its typed name but still uses up its slot, so the
+       remaining defaults keep the same numbers. */
+    if(!a.nameKey && /^[a-z]{2,8}$/.test(String(a.id)) && a.id!=='cash'){
+      var ak=ACC_ORDER[accSlot];accSlot++;
+      if(ak && a.name && a.name.toUpperCase()===String(a.id).toUpperCase()){a.nameKey=ak;a.name=ACC_DEFAULT[ak];}
+    }
     if(!a.nameKey&&a.name==='كاش') a.nameKey='acc.cash';
     if(!a.typeKey){ if(a.type==='بنك') a.typeKey='type.bank'; else if(a.type==='كاش') a.typeKey='type.cash'; }
   });
+  var cmRest=0;
   s.commitments.forEach(function(c){
     if(!c.id) c.id=uid();
     c.amount=round2(c.amount);
@@ -438,7 +457,11 @@ function normalize(s){
     if(!Array.isArray(c.years)) c.years=[];
     c.years=c.years.map(Number).filter(function(y){return y>1990&&y<2200;});
     if(c.active===false) c.active=true;
-    if(!c.nameKey && LEGACY_NAMES[c.name]) c.nameKey=LEGACY_NAMES[c.name];
+    if(c.nameKey&&c.nameKey.indexOf('cm.')===0&&!CM_DEFAULT[c.nameKey]){
+      if(LEGACY_CM_KEYS[c.nameKey]) c.nameKey=LEGACY_CM_KEYS[c.nameKey];
+      else if(LEGACY_CM_REST.indexOf(c.nameKey)<0){c.nameKey=LEGACY_CM_REST[cmRest++];}
+      c.name=CM_DEFAULT[c.nameKey]||c.name;
+    }
   });
   s.transactions.forEach(function(x){
     if(!x.id) x.id=uid();
@@ -452,7 +475,11 @@ function normalize(s){
 function loadState(){
   try{
     var raw=localStorage.getItem(STORE_KEY);
-    if(raw){return normalize(JSON.parse(raw));}
+    if(raw){
+      var s0=normalize(JSON.parse(raw));
+      try{if(JSON.stringify(s0)!==raw) saveStateTo(s0);}catch(e){}
+      return s0;
+    }
   }catch(e){}
   var fresh=defaultState();
   saveStateTo(fresh);
@@ -1193,4 +1220,4 @@ render();
 
 </script>
 </body>
-  </html>
+</html>
