@@ -215,6 +215,7 @@ html[lang="en"] .acc-bal{font-size:14.5px;white-space:nowrap}
     <h1 id="screen-title">مصاريفي</h1>
     <button class="gear" data-action="settings" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h6M14 8h6M4 16h4M12 16h8"/><circle cx="12" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg></button>
   </header>
+  <div id="backup-banner" class="install hide"><span class="itext"></span><button data-action="recover"></button></div>
   <div id="install-banner" class="install hide">
     <span class="itext"></span>
     <button data-action="install"></button>
@@ -315,7 +316,15 @@ ar:{
  exportBtn:'تنزيل نسخة احتياطية',importL:'استرجاع من نسخة احتياطية',importBtn:'استرجاع',resetBtn:'تصفير كل البيانات',resetTitle:'تصفير كل البيانات',
  resetNote:'ده هيمسح كل الحركات والأرصدة والأقساط ويرجّع التطبيق زي أول مرة. مفيش رجوع بعد كده إلا من نسخة احتياطية.',resetQ:'أيوه، امسح كل حاجة',resetDone:'اتصفّرت البيانات',
  budgetTitle:'ميزانية {0}',budgetL:'ميزانية الشهر',budgetPh:'مثال: 20000',budgetNote:'اختياري. لو حددتها، الشاشة الرئيسية هتوريك فاضل كام من الشهر.',budgetSaved:'اتحفظت الميزانية',
- langL:'اللغة',backupDone:'اتنزلت النسخة الاحتياطية',backupFail:'مش قادر أنزّل الملف هنا',pickFile:'اختار ملف النسخة الأول',imported:'اترجع البيانات',
+ langL:'اللغة',backupDone:'اتنزلت النسخة الاحتياطية',
+ recoverBtn:'دوّر على بيانات قديمة على الموبايل',recoverTitle:'استرجاع بيانات',
+ recoverNote:'التطبيق بيدوّر على أي نسخة من بياناتك لسه موجودة على الجهاز. لو لقى حاجة هتلاقيها تحت، ودوس استرجاع.',
+ recoverNone:'مفيش أي نسخة تانية على الجهاز.',recoverMeta:'{0} حركة · {1} ميزانية · من {2} لـ {3}',
+ restoredCount:'اترجع: {0} حركة',restoredEmpty:'الملف ده مفيهوش أي حركات',noExportYet:'لسه معملتش نسخة احتياطية.',
+ lastExport:'آخر نسخة احتياطية: {0}',badKept:'البيانات اللي على الجهاز مش مقروءة، وسايبينها زي ما هي',
+ bakRestored:'رجّعنا آخر نسخة سليمة كانت محفوظة',bakRestoredBtn:'شوفها',unreadableBtn:'افتح الاسترجاع',
+ copyLine:'النسخة التلقائية دي جوه المتصفح بس، وبتضيع لو مسحت بيانات المتصفح. الملف اللي بتنزله هو اللي بيفضل.',
+ badJson:'الملف ده مش نسخة احتياطية صالحة (مش ملف JSON).',badShape:'الملف اتفتح بس مفيهوش حركات. جرّب ملف تاني.',backupFail:'مش قادر أنزّل الملف هنا',pickFile:'اختار ملف النسخة الأول',imported:'اترجع البيانات',
  badFile:'الملف مش نسخة صالحة',readFail:'مش قادر أقرا الملف',delTxQ:'تحذف الحركة دي؟',txDeleted:'اتحذفت',errGeneric:'حصل خطأ: {0}',
  installBanner:'تقدر تثبّت التطبيق على شاشة الموبايل',installBtn:'ثبّت',installHint:'من قايمة المتصفح: «إضافة إلى الشاشة الرئيسية»',
  'cat.food':'أكل وشرب','cat.transport':'مواصلات','cat.bills':'فواتير ونت','cat.home':'البيت','cat.school':'مدارس','cat.installments':'أقساط',
@@ -353,7 +362,15 @@ en:{
  exportBtn:'Download backup',importL:'Restore from a backup',importBtn:'Restore',resetBtn:'Erase all data',resetTitle:'Erase all data',
  resetNote:'This deletes every entry, balance and commitment and returns the app to first run. Only a backup can bring it back.',resetQ:'Yes, erase everything',resetDone:'All data erased',
  budgetTitle:'{0} budget',budgetL:'Monthly budget',budgetPh:'e.g. 20000',budgetNote:'Optional. Set it and the home screen shows what is left this month.',budgetSaved:'Budget saved',
- langL:'Language',backupDone:'Backup downloaded',backupFail:'Could not download the file here',pickFile:'Choose the backup file first',imported:'Data restored',
+ langL:'Language',backupDone:'Backup downloaded',
+ recoverBtn:'Search this device for saved data',recoverTitle:'Recover data',
+ recoverNote:'The app looks for any copy of your data still on this phone. If it finds one it is listed below with a Restore button.',
+ recoverNone:'No other copy found on this device.',recoverMeta:'{0} entries · {1} budgets · {2} to {3}',
+ restoredCount:'Restored {0} entries',restoredEmpty:'That file has no entries in it',noExportYet:'No backup saved yet.',
+ lastExport:'Last backup: {0}',badKept:'The saved data on this phone cannot be read; the original is kept',
+ bakRestored:'Restored the last good copy that was saved',bakRestoredBtn:'View',unreadableBtn:'Open recovery',
+ copyLine:'The automatic copy lives inside this browser only and is lost if you clear the browser. The file you download is the one that stays.',
+ badJson:'That file is not a valid backup (it is not a JSON file).',badShape:'The file opened but has no entries in it. Try another file.',backupFail:'Could not download the file here',pickFile:'Choose the backup file first',imported:'Data restored',
  badFile:'That file is not a valid backup',readFail:'Could not read the file',delTxQ:'Delete this entry?',txDeleted:'Deleted',errGeneric:'Something went wrong: {0}',
  installBanner:'You can install this app on your phone',installBtn:'Install',installHint:'From the browser menu: "Add to Home screen"',
  'cat.food':'Food & drink','cat.transport':'Transport','cat.bills':'Bills & internet','cat.home':'Home','cat.school':'School','cat.installments':'Commitments',
@@ -474,24 +491,117 @@ function normalize(s){
   });
   return s;
 }
+var BACKUP_KEY=STORE_KEY+'.bak';
+var BAD_KEY=STORE_KEY+'.unreadable';
+var EXPORT_KEY=STORE_KEY+'.exported';
+var unreadableRaw=null, recoveredFromBackup=false;
+function looksLikeState(o){
+  return !!o&&typeof o==='object'&&!Array.isArray(o)&&(Array.isArray(o.accounts)||Array.isArray(o.transactions));
+}
+function parseState(raw){
+  try{var o=JSON.parse(raw);return looksLikeState(o)?o:null;}catch(e){return null;}
+}
 function loadState(){
-  try{
-    var raw=localStorage.getItem(STORE_KEY);
-    if(raw){
-      var s0=normalize(JSON.parse(raw));
+  var raw=null;
+  try{raw=localStorage.getItem(STORE_KEY);}catch(e){}
+  if(raw){
+    var s0=parseState(raw);
+    if(s0){
+      s0=normalize(s0);
       try{if(JSON.stringify(s0)!==raw) saveStateTo(s0);}catch(e){}
       return s0;
     }
+    unreadableRaw=raw;
+    try{localStorage.setItem(BAD_KEY,raw);}catch(e){}
+    try{
+      var bk=localStorage.getItem(BACKUP_KEY),b=bk?parseState(bk):null;
+      if(b){recoveredFromBackup=true;return normalize(b);}
+    }catch(e){}
+    return defaultState();
+  }
+  try{
+    var bk2=localStorage.getItem(BACKUP_KEY),b2=bk2?parseState(bk2):null;
+    if(b2&&Array.isArray(b2.transactions)&&b2.transactions.length){recoveredFromBackup=true;return normalize(b2);}
   }catch(e){}
   var fresh=defaultState();
   saveStateTo(fresh);
   return fresh;
 }
 function saveStateTo(s){
-  try{localStorage.setItem(STORE_KEY,JSON.stringify(s));storageOK=true;}
+  var json=JSON.stringify(s),prev=null;
+  try{prev=localStorage.getItem(STORE_KEY);}catch(e){}
+  try{localStorage.setItem(STORE_KEY,json);storageOK=true;}
   catch(e){storageOK=false;}
+  if(storageOK&&prev&&prev!==json){
+    var pv=parseState(prev);
+    if(pv&&Array.isArray(pv.transactions)&&pv.transactions.length){
+      try{localStorage.setItem(BACKUP_KEY,prev);}catch(e2){}
+    }
+  }
 }
-function save(){saveStateTo(state);}
+function save(){
+  saveStateTo(state);
+  if(storageOK){unreadableRaw=null;recoveredFromBackup=false;}
+}
+function lastExport(){
+  try{return localStorage.getItem(EXPORT_KEY)||'';}catch(e){return '';}
+}
+function backupCandidates(){
+  var out=[];
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k==='__probe__') continue;
+      var v=localStorage.getItem(k),o=v?parseState(v):null;
+      if(!o) continue;
+      var ds=(o.transactions||[]).map(function(x){return x.date;}).filter(Boolean).sort();
+      out.push({key:k,entries:(o.transactions||[]).length,foods:Object.keys(o.budgets||{}).length,from:ds[0]||'-',to:ds[ds.length-1]||'-'});
+    }
+  }catch(e){}
+  out.sort(function(a,b){return b.entries-a.entries;});
+  return out;
+}
+function openRecovery(){
+  var list=backupCandidates(),body='';
+  body+='<div class="sheet-note" style="margin-top:0">'+esc(t('recoverNote'))+'</div>';
+  if(!list.length){body+='<div class="sheet-note">'+esc(t('recoverNone'))+'</div>';}
+  list.forEach(function(c){
+    body+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(0,0,0,.08);padding:10px 0">'+
+      '<div style="min-width:0"><b style="font-size:13px">'+esc(c.key)+'</b>'+
+      '<div style="font-size:11.5px;opacity:.65;margin-top:2px">'+esc(t('recoverMeta',[String(c.entries),String(c.foods),c.from,c.to]))+'</div></div>'+
+      '<button class="btn ghost" style="width:auto;padding:8px 14px" data-action="restore-key" data-key="'+esc(c.key)+'">'+esc(t('importBtn'))+'</button></div>';
+  });
+  body+='<button class="btn ghost wide" data-action="close-sheet" style="margin-top:10px">'+esc(t('close'))+'</button>';
+  openSheet(t('recoverTitle'),body);
+}
+function restoreKey(key){
+  var raw=null;
+  try{raw=localStorage.getItem(key);}catch(e){}
+  var o=raw?migrate(parseState(raw)):null;
+  if(!o){toast(t('badFile'));return;}
+  state=normalize(o);lang=state.lang;
+  recoveredFromBackup=false;unreadableRaw=null;
+  saveStateTo(state);
+  closeSheet();ui.month=thisMonth();render();
+  toast(t('restoredCount',[String(state.transactions.length)]));
+}
+function renderBackupBanner(){
+  var el=$('#backup-banner');if(!el) return;
+  var it=el.querySelector('.itext'),bt=el.querySelector('[data-action]');
+  if(recoveredFromBackup){
+    el.classList.remove('hide');
+    it.textContent=t('bakRestored');bt.textContent=t('bakRestoredBtn');
+    bt.setAttribute('data-action','recover');
+    return;
+  }
+  if(unreadableRaw){
+    el.classList.remove('hide');
+    it.textContent=t('badKept');bt.textContent=t('unreadableBtn');
+    bt.setAttribute('data-action','recover');
+    return;
+  }
+  el.classList.add('hide');
+}
 
 var state=loadState();
 lang=state.lang;
@@ -877,7 +987,7 @@ function applyChrome(){
   $('#screen-title').textContent=t(TITLES[ui.tab]||'home');
   document.title=t('app')+' \u00B7 '+t(TITLES[ui.tab]||'home');
 }
-function render(){
+function render(){renderBackupBanner();
   ui.tab=readHash();
   var html='';
   if(ui.tab==='log') html=viewLog();
@@ -974,6 +1084,9 @@ function openSettings(){
     '<label class="fl" style="margin-top:0">'+t('langL')+'</label>'+langBtns+
     '<div class="sheet-note">'+t('settingsNote')+'</div>'+
     '<button class="btn ghost wide" data-action="export">'+t('exportBtn')+'</button>'+
+    '<div class="sheet-note">'+esc(lastExport()?t('lastExport',[lastExport()]):t('noExportYet'))+'</div>'+
+    '<button class="btn ghost wide" data-action="recover">'+esc(t('recoverBtn'))+'</button>'+
+    '<div class="sheet-note">'+esc(t('copyLine'))+'</div>'+
     '<label class="fl">'+t('importL')+'</label><input id="import-file" type="file" accept=".json,application/json">'+
     '<button class="btn ghost wide" data-action="do-import">'+t('importBtn')+'</button>'+
     '<button class="btn danger wide" data-action="ask-reset">'+t('resetBtn')+'</button>');
@@ -1046,32 +1159,76 @@ function deleteTx(id){
 
 function exportData(){
   try{
-    var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    var out={app:'masareef',version:state.version||4,exported:todayISO(),lang:state.lang||lang,
+      accounts:state.accounts||[],commitments:state.commitments||[],transactions:state.transactions||[],budgets:state.budgets||{}};
+    var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
     a.href=url;a.download='masareef-backup-'+todayISO()+'.json';
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url);},3000);
+    try{localStorage.setItem(EXPORT_KEY,todayISO());}catch(e){}
+    renderBackupBanner();
     toast(t('backupDone'));
   }catch(e){toast(t('backupFail'));}
 }
 
+var TX_ALIASES={amount:['amount','value','sum','total'],date:['date','day','d'],type:['type','kind'],category:['category','cat','tag'],note:['note','desc','description','text','label'],accountId:['accountId','account','acc']};
+function pickField(o,keys){
+  if(!o||typeof o!=='object') return undefined;
+  for(var i=0;i<keys.length;i++){var v=o[keys[i]];if(v!==undefined&&v!==null&&v!=='') return v;}
+  return undefined;
+}
+function numField(o,keys){
+  var v=pickField(o,keys);
+  if(v===undefined) return 0;
+  var n=Number(String(v).replace(/[^0-9.\-]/g,''));
+  return isFinite(n)?n:0;
+}
+function migrate(o){
+  if(!o||typeof o!=='object') return null;
+  if(Array.isArray(o)) o={transactions:o};
+  if(o.data&&typeof o.data==='object'&&!Array.isArray(o.transactions)) o=o.data;
+  if(o.state&&typeof o.state==='object'&&!Array.isArray(o.transactions)) o=o.state;
+  if(!o||typeof o!=='object'||Array.isArray(o)) return null;
+  if(!Array.isArray(o.transactions)){
+    if(Array.isArray(o.tx)) o.transactions=o.tx;
+    else if(Array.isArray(o.expenses)) o.transactions=o.expenses;
+  }
+  if(Array.isArray(o.transactions)) o.transactions=o.transactions.map(function(x){
+    if(!x||typeof x!=='object') return null;
+    var r={id:x.id||uid(),
+      amount:numField(x,TX_ALIASES.amount),
+      type:String(pickField(x,TX_ALIASES.type)||'expense'),
+      date:String(pickField(x,TX_ALIASES.date)||todayISO()).slice(0,10),
+      category:String(pickField(x,TX_ALIASES.category)||''),
+      note:String(pickField(x,TX_ALIASES.note)||''),
+      at:numField(x,['at'])||0};
+    var acc=pickField(x,TX_ALIASES.accountId);
+    if(acc) r.accountId=String(acc);
+    return r;
+  }).filter(Boolean);
+  if(!Array.isArray(o.accounts)) o.accounts=defaultState().accounts;
+  if(!Array.isArray(o.commitments)) o.commitments=defaultState().commitments;
+  if(!o.budgets||typeof o.budgets!=='object') o.budgets={};
+  return o;
+}
 function doImport(){
   var f=$('#import-file');
   if(!f||!f.files||!f.files.length){toast(t('pickFile'));return;}
   var reader=new FileReader();
   reader.onload=function(){
-    try{
-      var parsed=JSON.parse(String(reader.result));
-      if(!parsed||!Array.isArray(parsed.accounts)) throw new Error('bad');
-      state=normalize(parsed);
-      lang=state.lang;
-      save();closeSheet();ui.month=thisMonth();render();
-      toast(t('imported'));
-    }catch(e){toast(t('badFile'));}
+    var parsed=null;
+    try{parsed=JSON.parse(String(reader.result));}catch(e){toast(t('badJson'));return;}
+    var o=migrate(parsed);
+    if(!o){toast(t('badShape'));return;}
+    var n=Array.isArray(o.transactions)?o.transactions.length:0;
+    state=normalize(o);lang=state.lang;
+    save();closeSheet();ui.month=thisMonth();render();
+    toast(n?t('restoredCount',[String(n)]):t('restoredEmpty'));
   };
   reader.onerror=function(){toast(t('readFail'));};
-  reader.readAsText(file);
+  reader.readAsText(f.files[0]);
 }
 
 /* ---------- install ---------- */
@@ -1221,6 +1378,8 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(action==='export'){exportData();return;}
+  if(action==='recover'){openRecovery();return;}
+  if(action==='restore-key'){restoreKey(el.getAttribute('data-key')||'');return;}
   if(action==='do-import'){doImport();return;}
   if(action==='ask-reset'){
     openSheet(t('resetTitle'),
