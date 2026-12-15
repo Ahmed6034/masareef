@@ -320,7 +320,7 @@ ar:{
  recoverBtn:'دوّر على بيانات قديمة على الموبايل',recoverTitle:'استرجاع بيانات',
  recoverNote:'التطبيق بيدوّر على أي نسخة من بياناتك لسه موجودة على الجهاز. لو لقى حاجة هتلاقيها تحت، ودوس استرجاع.',
  recoverNone:'مفيش أي نسخة تانية على الجهاز.',recoverMeta:'{0} حركة · {1} ميزانية · من {2} لـ {3}',
- restoredCount:'اترجع: {0} حركة',restoredEmpty:'الملف ده مفيهوش أي حركات',importNoDest:'الملف ده فيه {0} تحويل من غير حساب مستلم. لو كمّلت، الفلوس هتخرج من الحساب ومش هتدخل أي حساب تاني. تحب تكمل؟',importCancelled:'الاستيراد اتلغى',setDest:'التحويل ده رايح فين',setDestNote:'التحويل ده خرج من الحساب ومفيش حساب مستلم مسجّل، فالفلوس مش ظاهرة في أي حساب. اختار الحساب اللي استلمها والرصيد هيتظبط.',destSet:'الحساب المستلم: {0}',noExportYet:'لسه معملتش نسخة احتياطية.',
+ restoredCount:'اترجع: {0} حركة',restoredEmpty:'الملف ده مفيهوش أي حركات',importNoDest:'الملف ده فيه {0} تحويل من غير حساب مستلم. لو كمّلت، الفلوس هتخرج من الحساب ومش هتدخل أي حساب تاني. تحب تكمل؟',importCancelled:'الاستيراد اتلغى',setDest:'التحويل ده رايح فين',setDestBtn:'حدّد الحساب المستلم',setDestNote:'التحويل ده خرج من الحساب ومفيش حساب مستلم مسجّل، فالفلوس مش ظاهرة في أي حساب. اختار الحساب اللي استلمها والرصيد هيتظبط.',destSet:'الحساب المستلم: {0}',noExportYet:'لسه معملتش نسخة احتياطية.',
  lastExport:'آخر نسخة احتياطية: {0}',badKept:'البيانات اللي على الجهاز مش مقروءة، وسايبينها زي ما هي',
  bakRestored:'رجّعنا آخر نسخة سليمة كانت محفوظة',bakRestoredBtn:'شوفها',unreadableBtn:'افتح الاسترجاع',
  copyLine:'النسخة التلقائية دي جوه المتصفح بس، وبتضيع لو مسحت بيانات المتصفح. الملف اللي بتنزله هو اللي بيفضل.',
@@ -366,7 +366,7 @@ en:{
  recoverBtn:'Search this device for saved data',recoverTitle:'Recover data',
  recoverNote:'The app looks for any copy of your data still on this phone. If it finds one it is listed below with a Restore button.',
  recoverNone:'No other copy found on this device.',recoverMeta:'{0} entries · {1} budgets · {2} to {3}',
- restoredCount:'Restored {0} entries',restoredEmpty:'That file has no entries in it',importNoDest:'This file has {0} transfer(s) with no receiving account. If you continue, the money leaves the sending account and never arrives in another one. Continue?',importCancelled:'Import cancelled',setDest:'Where did this transfer go',setDestNote:'This transfer left its account but no receiving account is recorded, so the money does not appear in any balance. Pick the account that received it and the balances will add up.',destSet:'Receiving account: {0}',noExportYet:'No backup saved yet.',
+ restoredCount:'Restored {0} entries',restoredEmpty:'That file has no entries in it',importNoDest:'This file has {0} transfer(s) with no receiving account. If you continue, the money leaves the sending account and never arrives in another one. Continue?',importCancelled:'Import cancelled',setDest:'Where did this transfer go',setDestBtn:'Set the receiving account',setDestNote:'This transfer left its account but no receiving account is recorded, so the money does not appear in any balance. Pick the account that received it and the balances will add up.',destSet:'Receiving account: {0}',noExportYet:'No backup saved yet.',
  lastExport:'Last backup: {0}',badKept:'The saved data on this phone cannot be read; the original is kept',
  bakRestored:'Restored the last good copy that was saved',bakRestoredBtn:'View',unreadableBtn:'Open recovery',
  copyLine:'The automatic copy lives inside this browser only and is lost if you clear the browser. The file you download is the one that stays.',
@@ -717,7 +717,7 @@ function txRow(x){
       '<div class="tx-main">'+
         '<div class="tx-name">'+esc(x.note||t('transfer'))+'</div>'+
         '<div class="tx-sub">'+esc((fA?accLabel(fA):'\u2014')+' '+arrow+' '+(tA?accLabel(tA):'\u2014'))+' \u00B7 '+esc(dayLabel(x.date))+
-          (tA?'':' <button class="btn ghost" data-action="fix-transfer" data-id="'+x.id+'" style="padding:1px 8px;font-size:12px">'+esc(t('setDest'))+'</button>')+'</div>'+
+          (tA?'':' <button class="btn ghost" data-action="fix-transfer" data-id="'+x.id+'" style="padding:1px 8px;font-size:12px">'+esc(t('setDestBtn'))+'</button>')+'</div>'+
       '</div>'+
       '<div class="tx-amt tr"><span dir="ltr">'+num(x.amount)+'</span></div>'+
       '<button class="tx-del" data-action="del-tx" data-id="'+x.id+'" aria-label="x">\u00D7</button>'+
