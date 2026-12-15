@@ -1156,7 +1156,7 @@ function openFixTransfer(id){
   var body='<div class="sheet-note">'+esc(t('setDestNote'))+'</div>';
   state.accounts.forEach(function(a){
     if(a.id===x.accountId) return;
-    body+='<button class="btn ghost wide" data-action="set-transfer-to" data-id="'+esc(id)+'" data-acc="'+esc(a.id)+'">'+esc(accLabel(a))+'</button>';
+    body+='<button class="btn ghost wide" data-action="set-transfer-to" data-id="'+esc(id)+'" data-to-acc="'+esc(a.id)+'">'+esc(accLabel(a))+'</button>';
   });
   body+='<button class="btn ghost wide" data-action="close-sheet">'+esc(t('cancel'))+'</button>';
   openSheet(t('setDest'),body);
@@ -1336,7 +1336,7 @@ document.addEventListener('click',function(ev){
   if(action==='save-tx'){saveTx();return;}
   if(action==='del-tx'){deleteTx(id);return;}
   if(action==='fix-transfer'){openFixTransfer(id);return;}
-  if(action==='set-transfer-to'){setTransferDest(id,el.getAttribute('data-acc')||'');return;}
+  if(action==='set-transfer-to'){setTransferDest(id,el.getAttribute('data-to-acc')||'');return;}
   if(action==='toggle-commit'){toggleCommit(id);return;}
   if(action==='edit-commit'){openCommitSheet(id);return;}
   if(action==='add-commit'){openCommitSheet('');return;}
