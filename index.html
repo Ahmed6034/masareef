@@ -761,11 +761,13 @@ function txRow(x){
       '<div class="tx-ic">'+svgIcon('transfer')+'</div>'+
       '<div class="tx-main">'+
         '<div class="tx-name">'+esc(x.note||t('transfer'))+'</div>'+
-        '<div class="tx-sub">'+esc((fA?accLabel(fA):'\u2014')+' '+arrow+' '+(tA?accLabel(tA):'\u2014'))+' \u00B7 '+esc(dayLabel(x.date))+
-          (tA?'':' <button class="btn ghost" data-action="fix-transfer" data-id="'+x.id+'" style="padding:1px 8px;font-size:12px">'+esc(t('setDestBtn'))+'</button>')+'</div>'+
+        '<div class="tx-sub">'+esc((fA?accLabel(fA):'\u2014')+' '+arrow+' '+(tA?accLabel(tA):'\u2014'))+' \u00B7 '+esc(dayLabel(x.date))+'</div>'+
       '</div>'+
       '<div class="tx-amt tr"><span dir="ltr">'+num(x.amount)+'</span></div>'+
       '<button class="tx-del" data-action="del-tx" data-id="'+x.id+'" aria-label="x">\u00D7</button>'+
+    '</div>'+
+    /* Full width, because a small inline control is hard to hit on a phone. */
+    (tA?'':'<button class="btn ghost" style="display:block;width:100%;margin:0 0 10px;padding:12px 14px;font-size:14.5px" data-action="fix-transfer" data-id="'+x.id+'">'+esc(t('setDestBtn'))+'</button>')+
     '</div>';
   }
   var isInc=x.type==='income';
