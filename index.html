@@ -320,7 +320,7 @@ ar:{
  recoverBtn:'دوّر على بيانات قديمة على الموبايل',recoverTitle:'استرجاع بيانات',
  recoverNote:'التطبيق بيدوّر على أي نسخة من بياناتك لسه موجودة على الجهاز. لو لقى حاجة هتلاقيها تحت، ودوس استرجاع.',
  recoverNone:'مفيش أي نسخة تانية على الجهاز.',recoverMeta:'{0} حركة · {1} ميزانية · من {2} لـ {3}',
- restoredCount:'اترجع: {0} حركة',restoredEmpty:'الملف ده مفيهوش أي حركات',noExportYet:'لسه معملتش نسخة احتياطية.',
+ restoredCount:'اترجع: {0} حركة',restoredEmpty:'الملف ده مفيهوش أي حركات',importNoDest:'الملف ده فيه {0} تحويل من غير حساب مستلم. لو كمّلت، الفلوس هتخرج من الحساب ومش هتدخل أي حساب تاني. تحب تكمل؟',importCancelled:'الاستيراد اتلغى',setDest:'التحويل ده رايح فين',setDestNote:'التحويل ده خرج من الحساب ومفيش حساب مستلم مسجّل، فالفلوس مش ظاهرة في أي حساب. اختار الحساب اللي استلمها والرصيد هيتظبط.',destSet:'الحساب المستلم: {0}',noExportYet:'لسه معملتش نسخة احتياطية.',
  lastExport:'آخر نسخة احتياطية: {0}',badKept:'البيانات اللي على الجهاز مش مقروءة، وسايبينها زي ما هي',
  bakRestored:'رجّعنا آخر نسخة سليمة كانت محفوظة',bakRestoredBtn:'شوفها',unreadableBtn:'افتح الاسترجاع',
  copyLine:'النسخة التلقائية دي جوه المتصفح بس، وبتضيع لو مسحت بيانات المتصفح. الملف اللي بتنزله هو اللي بيفضل.',
@@ -366,7 +366,7 @@ en:{
  recoverBtn:'Search this device for saved data',recoverTitle:'Recover data',
  recoverNote:'The app looks for any copy of your data still on this phone. If it finds one it is listed below with a Restore button.',
  recoverNone:'No other copy found on this device.',recoverMeta:'{0} entries · {1} budgets · {2} to {3}',
- restoredCount:'Restored {0} entries',restoredEmpty:'That file has no entries in it',noExportYet:'No backup saved yet.',
+ restoredCount:'Restored {0} entries',restoredEmpty:'That file has no entries in it',importNoDest:'This file has {0} transfer(s) with no receiving account. If you continue, the money leaves the sending account and never arrives in another one. Continue?',importCancelled:'Import cancelled',setDest:'Where did this transfer go',setDestNote:'This transfer left its account but no receiving account is recorded, so the money does not appear in any balance. Pick the account that received it and the balances will add up.',destSet:'Receiving account: {0}',noExportYet:'No backup saved yet.',
  lastExport:'Last backup: {0}',badKept:'The saved data on this phone cannot be read; the original is kept',
  bakRestored:'Restored the last good copy that was saved',bakRestoredBtn:'View',unreadableBtn:'Open recovery',
  copyLine:'The automatic copy lives inside this browser only and is lost if you clear the browser. The file you download is the one that stays.',
@@ -716,7 +716,8 @@ function txRow(x){
       '<div class="tx-ic">'+svgIcon('transfer')+'</div>'+
       '<div class="tx-main">'+
         '<div class="tx-name">'+esc(x.note||t('transfer'))+'</div>'+
-        '<div class="tx-sub">'+esc((fA?accLabel(fA):'\u2014')+' '+arrow+' '+(tA?accLabel(tA):'\u2014'))+' \u00B7 '+esc(dayLabel(x.date))+'</div>'+
+        '<div class="tx-sub">'+esc((fA?accLabel(fA):'\u2014')+' '+arrow+' '+(tA?accLabel(tA):'\u2014'))+' \u00B7 '+esc(dayLabel(x.date))+
+          (tA?'':' <button class="btn ghost" data-action="fix-transfer" data-id="'+x.id+'" style="padding:1px 8px;font-size:12px">'+esc(t('setDest'))+'</button>')+'</div>'+
       '</div>'+
       '<div class="tx-amt tr"><span dir="ltr">'+num(x.amount)+'</span></div>'+
       '<button class="tx-del" data-action="del-tx" data-id="'+x.id+'" aria-label="x">\u00D7</button>'+
@@ -1149,6 +1150,23 @@ function toggleCommit(id){
   save();render();toast(t('markedPaid',[cmName(c)]));
 }
 
+function openFixTransfer(id){
+  var x=state.transactions.filter(function(v){return v.id===id;})[0];
+  if(!x) return;
+  var body='<div class="sheet-note">'+esc(t('setDestNote'))+'</div>';
+  state.accounts.forEach(function(a){
+    if(a.id===x.accountId) return;
+    body+='<button class="btn ghost wide" data-action="set-transfer-to" data-id="'+esc(id)+'" data-acc="'+esc(a.id)+'">'+esc(accLabel(a))+'</button>';
+  });
+  body+='<button class="btn ghost wide" data-action="close-sheet">'+esc(t('cancel'))+'</button>';
+  openSheet(t('setDest'),body);
+}
+function setTransferDest(id,accId){
+  var x=state.transactions.filter(function(v){return v.id===id;})[0];
+  if(!x||!accountById(accId)) return;
+  x.toAccountId=accId;
+  save();closeSheet();render();toast(t('destSet',[accLabel(accountById(accId))]));
+}
 function deleteTx(id){
   var x=state.transactions.filter(function(v){return v.id===id;})[0];
   if(!x) return;
@@ -1173,7 +1191,7 @@ function exportData(){
   }catch(e){toast(t('backupFail'));}
 }
 
-var TX_ALIASES={amount:['amount','value','sum','total'],date:['date','day','d'],type:['type','kind'],category:['category','cat','tag'],note:['note','desc','description','text','label'],accountId:['accountId','account','acc']};
+var TX_ALIASES={amount:['amount','value','sum','total'],date:['date','day','d'],type:['type','kind'],category:['category','cat','tag'],note:['note','desc','description','text','label'],accountId:['accountId','account','acc'],toAccountId:['toAccountId','toAccount','to','into','destination']};
 function pickField(o,keys){
   if(!o||typeof o!=='object') return undefined;
   for(var i=0;i<keys.length;i++){var v=o[keys[i]];if(v!==undefined&&v!==null&&v!=='') return v;}
@@ -1206,6 +1224,11 @@ function migrate(o){
       at:numField(x,['at'])||0};
     var acc=pickField(x,TX_ALIASES.accountId);
     if(acc) r.accountId=String(acc);
+    /* A transfer moves money twice: out of one account and into another. Dropping the
+       destination on the way through a backup kept the debit and lost the credit, which quietly
+       took the amount out of the account that should have received it. */
+    var toAcc=pickField(x,TX_ALIASES.toAccountId);
+    if(toAcc) r.toAccountId=String(toAcc);
     return r;
   }).filter(Boolean);
   if(!Array.isArray(o.accounts)) o.accounts=defaultState().accounts;
@@ -1222,6 +1245,10 @@ function doImport(){
     try{parsed=JSON.parse(String(reader.result));}catch(e){toast(t('badJson'));return;}
     var o=migrate(parsed);
     if(!o){toast(t('badShape'));return;}
+    /* A transfer that lost its destination takes money out of one account and never puts it in
+       another. Say so before the file is applied, and let him stop here. */
+    var noDest=(o.transactions||[]).filter(function(x){return x.type==='transfer'&&!x.toAccountId;}).length;
+    if(noDest&&!confirm(t('importNoDest',[String(noDest)]))){toast(t('importCancelled'));return;}
     var n=Array.isArray(o.transactions)?o.transactions.length:0;
     state=normalize(o);lang=state.lang;
     save();closeSheet();ui.month=thisMonth();render();
@@ -1308,6 +1335,8 @@ document.addEventListener('click',function(ev){
   if(action==='month-next'){ui.month=shiftMonth(ui.month,1);render();return;}
   if(action==='save-tx'){saveTx();return;}
   if(action==='del-tx'){deleteTx(id);return;}
+  if(action==='fix-transfer'){openFixTransfer(id);return;}
+  if(action==='set-transfer-to'){setTransferDest(id,el.getAttribute('data-acc')||'');return;}
   if(action==='toggle-commit'){toggleCommit(id);return;}
   if(action==='edit-commit'){openCommitSheet(id);return;}
   if(action==='add-commit'){openCommitSheet('');return;}
