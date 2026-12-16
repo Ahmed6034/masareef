@@ -293,7 +293,7 @@ ar:{
  incomeMonth:'دخل الشهر',unpaidCm:'أقساط لسه ما اتدفعتش',setAmounts:'حدّد المبالغ',allPaid:'خلصت',
  setupTitle:'ابدأ في ٣ خطوات',setup1:'اكتب رصيد كل حساب من شاشة «الحسابات»',setup2:'حدّد مبلغ ويوم كل قسط من «الأقساط»',setup3:'سجّل أول مصروف من زرار «مصروف»',
  all:'الكل',spentOn:'صرفت {0}',totalBal:'إجمالي أرصدة الحسابات: {0}',nUnpaid:'{0} أقساط لسه ما اتدفعتش',dueThisMonth:'{0} مستحقة الشهر ده',
- setAmountsHint:'افتح الشاشة وظبط مبالغها',lastTx:'آخر الحركات',addTx:'+ سجّل حركة',noTxMonth:'مفيش حركات في {0}',
+ setAmountsHint:'افتح الشاشة وظبط مبالغها',lastTx:'آخر الحركات',dayTitle:'اليوم',daySpent:'صرفت اليوم ده',dayIncome:'دخل اليوم ده',pickDay:'اختار اليوم',noTxDay:'مفيش حركات في اليوم ده',openDay:'كل حركات اليوم',todayBtn:'النهاردة',addTx:'+ سجّل حركة',noTxMonth:'مفيش حركات في {0}',
  storageT:'المتصفح مش بيحفظ البيانات',storageB:'افتح الملف من Chrome، واعمل نسخة احتياطية من الإعدادات كل فترة.',
  expense:'مصروف',income:'دخل',transfer:'تحويل',transferFrom:'من حساب',transferTo:'إلى حساب',errSameAcc:'اختار حسابين مختلفين',savedTransfer:'اتسجل التحويل',rename:'تغيير الاسم',renameNote:'الاسم اللي تكتبه بيفضل زي ما هو، حتى بعد التحديثات.',amount:'المبلغ',category:'التصنيف',dateF:'التاريخ',yearF:'السنة',fromAcc:'بيتصرف من أنهي حساب',toAcc:'يتحط في أنهي حساب',
  monthF:'الشهر',dayF:'اليوم',noteF:'ملاحظة (اختياري)',notePh:'مثال: فاتورة كهربا',saveBtn:'تسجيل',lastIn:'آخر حركات {0}',nothingYet:'لسه مفيش حركات الشهر ده',
@@ -339,7 +339,7 @@ en:{
  incomeMonth:'Income',unpaidCm:'Unpaid commitments',setAmounts:'Set amounts',allPaid:'All paid',
  setupTitle:'Start in 3 steps',setup1:'Enter each account balance on the Accounts screen',setup2:'Set the amount and day for each commitment',setup3:'Log your first expense from the Expense tab',
  all:'All',spentOn:'Spent {0}',totalBal:'Total across accounts: {0}',nUnpaid:'{0} commitments unpaid',dueThisMonth:'{0} due this month',
- setAmountsHint:'Open the screen and set the amounts',lastTx:'Recent',addTx:'+ Add entry',noTxMonth:'Nothing in {0}',
+ setAmountsHint:'Open the screen and set the amounts',lastTx:'Recent',dayTitle:'Day',daySpent:'Spent that day',dayIncome:'Income that day',pickDay:'Pick a day',noTxDay:'No entries on that day',openDay:'All entries that day',todayBtn:'Today',addTx:'+ Add entry',noTxMonth:'Nothing in {0}',
  storageT:'This browser will not save data',storageB:'Open the file in Chrome, and download a backup from Settings now and then.',
  expense:'Expense',income:'Income',transfer:'Transfer',transferFrom:'From account',transferTo:'To account',errSameAcc:'Pick two different accounts',savedTransfer:'Transfer saved',rename:'Rename',renameNote:'Your own name stays exactly as you type it, including after updates.',amount:'Amount',category:'Category',dateF:'Date',yearF:'Year',fromAcc:'Paid from',toAcc:'Goes into',
  monthF:'Month',dayF:'Day',noteF:'Note (optional)',notePh:'e.g. electricity bill',saveBtn:'Save',lastIn:'Latest in {0}',nothingYet:'Nothing logged this month yet',
@@ -610,6 +610,7 @@ lang=state.lang;
 var ui={
   tab:'home',
   month:thisMonth(),
+  day:todayISO(),
   form:{type:'expense',categoryId:'food',accountId:(state.accounts[3]||state.accounts[0]).id,toAccountId:(state.accounts[0]||{}).id,year:Number(todayISO().slice(0,4)),month:Number(todayISO().slice(5,7)),day:Number(todayISO().slice(8,10))}
 };
 
@@ -832,6 +833,49 @@ function dateSelects(y,m,d){
 }
 
 /* ---------- views ---------- */
+function shiftDay(d,n){
+  var p=String(d||todayISO()).split('-').map(Number);
+  var t=new Date(p[0],p[1]-1,p[2]+n);
+  return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+}
+function dayFullLabel(d){
+  var p=String(d||todayISO()).split('-').map(Number);
+  if(p.length<3||!p[0]) return d;
+  var loc=lang==='ar'?'ar-EG-u-nu-latn':'en-GB';
+  try{return new Intl.DateTimeFormat(loc,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(p[0],p[1]-1,p[2]));}
+  catch(e){return d;}
+}
+function dayTx(d){
+  return state.transactions.filter(function(x){return x.date===d;}).sort(function(a,b){return (b.at||0)-(a.at||0);});
+}
+function viewDay(){
+  var d=ui.day||todayISO();
+  var list=dayTx(d);
+  var spent=0,inc=0;
+  list.forEach(function(x){
+    if(x.voided) return;
+    if(x.type==='expense') spent+=x.amount;
+    else if(x.type==='income') inc+=x.amount;
+  });
+  var h='<div class="monthbar">'+
+    '<button class="mbtn" data-action="day-prev" aria-label="-">'+(lang==='ar'?'\u203A':'\u2039')+'</button>'+
+    '<div class="mlabel">'+esc(dayFullLabel(d))+'</div>'+
+    '<button class="mbtn" data-action="day-next" aria-label="+">'+(lang==='ar'?'\u2039':'\u203A')+'</button>'+
+  '</div>';
+  h+='<div class="card"><div class="cm-sum">'+
+      '<div><span>'+t('daySpent')+'</span><b>'+money(round2(spent))+'</b></div>'+
+      '<div><span>'+t('dayIncome')+'</span><b class="pos">'+money(round2(inc))+'</b></div>'+
+    '</div>'+
+    '<div style="margin-top:12px"><label class="fl">'+t('pickDay')+'</label>'+
+      '<input id="day-pick" type="date" value="'+esc(d)+'"></div>'+
+    '<button class="btn ghost wide" style="margin-top:10px" data-action="day-today">'+t('todayBtn')+'</button>'+
+  '</div>';
+  h+='<div class="card">';
+  if(!list.length) h+='<div class="empty">'+t('noTxDay')+'</div>';
+  else list.forEach(function(x){h+=txRow(x);});
+  h+='</div>';
+  return h;
+}
 function viewHome(){
   var mk=ui.month;
   var tot=monthTotals(mk);
@@ -881,9 +925,10 @@ function viewHome(){
       '<div><b>'+t('nUnpaid',[unpaid.length])+'</b><span>'+(unpaidTotal>0?t('dueThisMonth',[money(unpaidTotal)]):t('setAmountsHint'))+'</span></div>'+
       '<span class="chev">'+(lang==='ar'?'\u2039':'\u203A')+'</span></a>';
   }
-  h+='<div class="sechead"><h3>'+t('lastTx')+'</h3><a class="link" href="#/log">'+t('addTx')+'</a></div><div class="card">';
+  var recentDay=recent.length?recent[0].date:todayISO();
+  h+='<div class="sechead"><h3>'+t('lastTx')+'</h3><a class="link" data-action="open-day" data-date="'+esc(recentDay)+'">'+t('openDay')+'</a></div><div class="card">';
   if(!recent.length){h+='<div class="empty">'+t('noTxMonth',[monthLabel(mk)])+'</div>';}
-  else{recent.forEach(function(x){h+=txRow(x);});}
+  else{recent.forEach(function(x){h+='<div data-action="open-day" data-date="'+esc(x.date)+'">'+txRow(x)+'</div>';});}
   h+='</div>';
   return h;
 }
@@ -1055,7 +1100,7 @@ function viewReport(){
 }
 
 /* ---------- render ---------- */
-var TITLES={home:'home',log:'log',accounts:'accounts',commitments:'commitments',report:'report'};
+var TITLES={home:'home',log:'log',accounts:'accounts',commitments:'commitments',report:'report',day:'dayTitle'};
 function readHash(){
   var h=(location.hash||'').replace(/^#\/?/,'').split('?')[0];
   var tab=h.split('/')[0];
@@ -1077,7 +1122,8 @@ function applyChrome(){
 function render(){renderBackupBanner();
   ui.tab=readHash();
   var html='';
-  if(ui.tab==='log') html=viewLog();
+  if(ui.tab==='day') html=viewDay();
+  else if(ui.tab==='log') html=viewLog();
   else if(ui.tab==='accounts') html=viewAccounts();
   else if(ui.tab==='commitments') html=viewCommitments();
   else if(ui.tab==='report') html=viewReport();
@@ -1393,12 +1439,18 @@ function rebuildDays(){
 
 document.addEventListener('change',function(ev){
   var id=ev.target&&ev.target.id;
+  if(id==='day-pick'){ui.day=ev.target.value||todayISO();render();return;}
   if(id==='tx-month'||id==='tx-year') rebuildDays();
 });
 
 document.addEventListener('click',function(ev){
   var el=ev.target.closest?ev.target.closest('[data-action],[data-type],[data-cat],[data-acc],[data-acc2],[data-cm-month],[data-cm-all]'):null;
   if(!el) return;
+  var dayAct=el.getAttribute('data-action');
+  if(dayAct==='open-day'){ui.day=el.getAttribute('data-date')||todayISO();location.hash='#/day';render();return;}
+  if(dayAct==='day-prev'){ui.day=shiftDay(ui.day,-1);render();return;}
+  if(dayAct==='day-next'){ui.day=shiftDay(ui.day,1);render();return;}
+  if(dayAct==='day-today'){ui.day=todayISO();render();return;}
 
   if(el.hasAttribute('data-cm-month')){
     el.classList.toggle('selected');
