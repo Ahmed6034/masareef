@@ -735,10 +735,13 @@ function dueInMonth(c,mk){
 function commitmentsFor(mk){
   return state.commitments.filter(function(c){return dueInMonth(c,mk);});
 }
-function commitmentTx(cid,mk){
+function commitmentTx(cid,mk,includeVoided){
   for(var i=0;i<state.transactions.length;i++){
     var x=state.transactions[i];
-    if(x.commitmentId===cid&&monthOf(x.date)===mk) return x;
+    if(x.commitmentId===cid&&monthOf(x.date)===mk){
+      if(x.voided&&!includeVoided) continue;
+      return x;
+    }
   }
   return null;
 }
@@ -803,7 +806,9 @@ function txRow(x){
       '<div class="tx-sub">'+(isInc?t('income'):esc(catName(x.categoryId)))+' \u00B7 '+esc(acc?accLabel(acc):'\u2014')+' \u00B7 '+esc(dayLabel(x.date))+'</div>'+
     '</div>'+
     '<div class="tx-amt'+(isInc?' inc':'')+'"><span dir="ltr">'+(isInc?'+':'\u2212')+num(x.amount)+'</span></div>'+
-    '<button class="tx-del" data-action="del-tx" data-id="'+x.id+'" aria-label="x">\u00D7</button>'+
+    (x.commitmentId
+      ? '<button class="tx-del" data-action="void-tx" data-id="'+x.id+'" aria-label="'+esc(t(x.voided?'unvoidTx':'voidTx'))+'" title="'+esc(t(x.voided?'unvoidTx':'voidTx'))+'">'+(x.voided?'\u21BA':'\u00D7')+'</button>'
+      : '<button class="tx-del" data-action="del-tx" data-id="'+x.id+'" aria-label="x">\u00D7</button>')+
   '</div>';
 }
 function dateSelects(y,m,d){
@@ -1218,12 +1223,18 @@ function toggleCommit(id){
   var mk=ui.month;
   var existing=commitmentTx(id,mk);
   if(existing){
-    state.transactions=state.transactions.filter(function(x){return x!==existing;});
+    existing.voided=1;
     save();render();toast(t('unmarked',[monthLabel(mk)]));
     return;
   }
   if(!c.amount){openCommitSheet(id);toast(t('setAmtFirst'));return;}
   var accId=accountById(c.accountId)?c.accountId:(state.accounts[0]||{}).id;
+  var wasVoided=commitmentTx(id,mk,true);
+  if(wasVoided){
+    wasVoided.voided=0;
+    save();render();toast(t('markedPaid',[cmName(c)]));
+    return;
+  }
   state.transactions.push({
     id:uid(),type:'expense',amount:c.amount,categoryId:'installments',
     accountId:accId,date:commitDueDate(c,mk),note:cmName(c),commitmentId:c.id,at:Date.now()
