@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>مصاريفي</title>
 <style>
@@ -328,7 +326,7 @@ ar:{
  copyLine:'النسخة التلقائية دي جوه المتصفح بس، وبتضيع لو مسحت بيانات المتصفح. الملف اللي بتنزله هو اللي بيفضل.',
  badJson:'الملف ده مش نسخة احتياطية صالحة (مش ملف JSON).',badShape:'الملف اتفتح بس مفيهوش حركات. جرّب ملف تاني.',backupFail:'مش قادر أنزّل الملف هنا',pickFile:'اختار ملف النسخة الأول',imported:'اترجع البيانات',
  badFile:'الملف مش نسخة صالحة',readFail:'مش قادر أقرا الملف',delTxQ:'تحذف الحركة دي؟',txDeleted:'اتحذفت',errGeneric:'حصل خطأ: {0}',
- installBanner:'تقدر تثبّت التطبيق على شاشة الموبايل',installBtn:'ثبّت',installHint:'من قايمة المتصفح: «إضافة إلى الشاشة الرئيسية»',installIos:'دوس زر المشاركة (المربع اللي فيه سهم لفوق) تحت، واختار «إضافة إلى الشاشة الرئيسية»',
+ installBanner:'تقدر تثبّت التطبيق على شاشة الموبايل',installBtn:'ثبّت',installHint:'من قايمة المتصفح: «إضافة إلى الشاشة الرئيسية»',
  'cat.food':'أكل وشرب','cat.transport':'مواصلات','cat.bills':'فواتير ونت','cat.home':'البيت','cat.school':'مدارس','cat.installments':'أقساط',
  'cat.health':'صحة','cat.shopping':'تسوق','cat.fun':'ترفيه','cat.other':'أخرى','cat.income':'دخل','acc.cash':'كاش','type.bank':'بنك','type.cash':'كاش',
  'acc.bank1':'بنك 1','acc.bank2':'بنك 2','acc.bank3':'بنك 3','acc.bank4':'بنك 4',
@@ -1116,7 +1114,7 @@ function applyChrome(){
     var lab=el.querySelector('.nlabel');
     if(lab) lab.textContent=t(k);
   });
-  var ib=$('#install-banner .itext'); if(ib) ib.textContent=t((window.MS_IOS===true&&window.MS_STANDALONE!==true)?'installIos':'installBanner');
+  var ib=$('#install-banner .itext'); if(ib) ib.textContent=t('installBanner');
   var btn=$('#install-banner button'); if(btn) btn.textContent=t('installBtn');
   $('#screen-title').textContent=t(TITLES[ui.tab]||'home');
   document.title=t('app')+' \u00B7 '+t(TITLES[ui.tab]||'home');
@@ -1406,16 +1404,6 @@ function doImport(){
 
 /* ---------- install ---------- */
 var deferredPrompt=null;
-window.MS_IOS=(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
-window.MS_STANDALONE=(navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
-if(window.MS_IOS&&!window.MS_STANDALONE){
-  window.addEventListener('load',function(){
-    var b=$('#install-banner');
-    if(!b) return;
-    var it=b.querySelector('.itext'); if(it) it.textContent=t('installIos');
-    b.classList.remove('hide');
-  });
-}
 window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();deferredPrompt=e;
   var b=$('#install-banner');if(b) b.classList.remove('hide');
@@ -1595,7 +1583,7 @@ document.addEventListener('click',function(ev){
     if(deferredPrompt){
       deferredPrompt.prompt();deferredPrompt=null;
       var b=$('#install-banner');if(b) b.classList.add('hide');
-    }else{toast(t(window.MS_IOS===true?'installIos':'installHint'));}
+    }else{toast(t('installHint'));}
     return;
   }
 });
