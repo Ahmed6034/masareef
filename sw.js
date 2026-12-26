@@ -1,5 +1,5 @@
 var PREFIX='masareef-';
-var CACHE='masareef-v17';
+var CACHE='masareef-v18';
 var ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 /* Patch applied to index.html as it is served, until the same change is made in the file itself:
    a typed account name is marked customName and no migration or label lookup may overwrite it,
