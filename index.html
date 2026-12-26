@@ -315,7 +315,7 @@ ar:{
  settingsNote:'البيانات كلها محفوظة على الموبايل بس، مفيش سيرفر ومفيش نت. اعمل نسخة احتياطية كل فترة عشان متضيعش لو مسحت بيانات المتصفح.',
  exportBtn:'تنزيل نسخة احتياطية',importL:'استرجاع من نسخة احتياطية',importBtn:'استرجاع',resetBtn:'تصفير كل البيانات',resetTitle:'تصفير كل البيانات',
  resetNote:'ده هيمسح كل الحركات والأرصدة والأقساط ويرجّع التطبيق زي أول مرة. مفيش رجوع بعد كده إلا من نسخة احتياطية.',resetQ:'أيوه، امسح كل حاجة',resetDone:'اتصفّرت البيانات',
- budgetTitle:'ميزانية {0}',budgetL:'ميزانية الشهر',budgetPh:'مثال: 20000',budgetNote:'اختياري. لو حددتها، الشاشة الرئيسية هتوريك فاضل كام من الشهر.',budgetSaved:'اتحفظت الميزانية',
+ budgetTitle:'ميزانية {0}',budgetL:'ميزانية الشهر',budgetPh:'مثال: 20000',budgetNote:'اختياري. لو حددتها، الشاشة الرئيسية هتوريك فاضل كام من الشهر.',budgetSaved:'اتحفظت الميزانية',editBudget:'تعديل الميزانية',budgetCurrent:'الميزانية الحالية: {0}',budgetKeep:'تغيير الميزانية مش بيلمس أي حركة أو تصنيف مسجّل.',
  langL:'اللغة',backupDone:'اتنزلت النسخة الاحتياطية',
  recoverBtn:'دوّر على بيانات قديمة على الموبايل',recoverTitle:'استرجاع بيانات',
  recoverNote:'التطبيق بيدوّر على أي نسخة من بياناتك لسه موجودة على الجهاز. لو لقى حاجة هتلاقيها تحت، ودوس استرجاع.',
@@ -361,7 +361,7 @@ en:{
  settingsNote:'All data stays on this phone. No server, no network. Download a backup now and then in case browser data gets cleared.',
  exportBtn:'Download backup',importL:'Restore from a backup',importBtn:'Restore',resetBtn:'Erase all data',resetTitle:'Erase all data',
  resetNote:'This deletes every entry, balance and commitment and returns the app to first run. Only a backup can bring it back.',resetQ:'Yes, erase everything',resetDone:'All data erased',
- budgetTitle:'{0} budget',budgetL:'Monthly budget',budgetPh:'e.g. 20000',budgetNote:'Optional. Set it and the home screen shows what is left this month.',budgetSaved:'Budget saved',
+ budgetTitle:'{0} budget',budgetL:'Monthly budget',budgetPh:'e.g. 20000',budgetNote:'Optional. Set it and the home screen shows what is left this month.',budgetSaved:'Budget saved',editBudget:'Edit budget',budgetCurrent:'Current budget: {0}',budgetKeep:'Changing the budget does not touch any recorded entry or category.',
  langL:'Language',backupDone:'Backup downloaded',
  recoverBtn:'Search this device for saved data',recoverTitle:'Recover data',
  recoverNote:'The app looks for any copy of your data still on this phone. If it finds one it is listed below with a Restore button.',
@@ -892,7 +892,7 @@ function viewHome(){
       '<div class="hero-label">'+t('spentMonth')+'</div>'+
       '<div class="big">'+money(tot.expense)+'</div>';
   if(budget>0){
-    h+='<div class="hero-sub">'+t('leftOf',['<b>'+money(left)+'</b>',num(budget)])+'</div>';
+    h+='<div class="hero-sub">'+t('leftOf',['<b>'+money(left)+'</b>',num(budget)])+' <button class="link" data-action="set-budget">'+t('editBudget')+'</button></div>';
     h+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
   }else{
     h+='<div class="hero-sub"><button class="link" data-action="set-budget">'+t('setBudget')+'</button> '+t('setBudgetHint')+'</div>';
@@ -1204,6 +1204,7 @@ function openBudgetSheet(){
   openSheet(t('budgetTitle',[monthLabel(mk)]),
     '<label class="fl">'+t('budgetL')+'</label>'+
     '<input id="bg-amount" type="number" inputmode="decimal" step="0.01" value="'+cur+'" placeholder="'+esc(t('budgetPh'))+'">'+
+    (cur?'<div class="sheet-note"><b>'+t('budgetCurrent',[money(round2(cur))])+'</b></div>'+'<div class="sheet-note">'+t('budgetKeep')+'</div>':'')+
     '<div class="sheet-note">'+t('budgetNote')+'</div>'+
     '<button class="btn primary wide" data-action="save-budget">'+t('save')+'</button>');
 }
